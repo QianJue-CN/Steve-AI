@@ -1,0 +1,32 @@
+name: Build Forge 1.20.1
+
+on:
+  push:
+    branches:
+      - support/openai-base-url
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Test and package
+        run: ./gradlew test verifyReleaseJar -Pmod_version=1.8.1-baseurl --console=plain --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: steve-ai-mod-1.8.1-baseurl
+          path: build/libs/steve-ai-mod-1.8.1-baseurl.jar
+          if-no-files-found: error

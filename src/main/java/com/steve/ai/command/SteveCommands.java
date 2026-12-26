@@ -7,6 +7,7 @@ import com.steve.ai.SteveMod;
 import com.steve.ai.config.SteveConfig;
 import com.steve.ai.entity.SteveEntity;
 import com.steve.ai.entity.SteveManager;
+import com.steve.ai.llm.OpenAIEndpoint;
 import com.steve.ai.plugin.PluginManager;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -73,10 +74,17 @@ public class SteveCommands {
         boolean openaiKey = !SteveConfig.getOpenAIApiKey().isBlank();
         boolean groqKey = !SteveConfig.getGroqApiKey().isBlank();
         boolean geminiKey = !SteveConfig.getGeminiApiKey().isBlank();
+        boolean customKey = !SteveConfig.getCustomApiKey().isBlank();
         source.sendSuccess(() -> Component.literal(
             "§eKeys: §fopenai=" + (openaiKey ? "§aconfigured" : "§cmissing") +
             "§f  groq=" + (groqKey ? "§aconfigured" : "§cmissing") +
-            "§f  gemini=" + (geminiKey ? "§aconfigured" : "§cmissing")), false);
+            "§f  gemini=" + (geminiKey ? "§aconfigured" : "§cmissing") +
+            "§f  custom=" + (customKey ? "§aconfigured" : "§cmissing")), false);
+        if ("custom".equalsIgnoreCase(provider)) {
+            boolean validUrl = OpenAIEndpoint.fromBaseUrl(SteveConfig.CUSTOM_BASE_URL.get()) != null;
+            source.sendSuccess(() -> Component.literal(
+                "§eCustom Base URL: §f" + (validUrl ? "§aconfigured" : "§cmissing or invalid")), false);
+        }
 
         // Provider health check via shared LLM cache
         var cache = SteveMod.getSharedLLMCache();

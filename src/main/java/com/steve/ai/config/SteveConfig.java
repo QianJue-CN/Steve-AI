@@ -12,6 +12,7 @@ import net.minecraftforge.common.ForgeConfigSpec;
  * <p><b>Environment Variable Overrides:</b></p>
  * <ul>
  *   <li>{@code STEVE_OPENAI_API_KEY} → openai.apiKey</li>
+ *   <li>{@code STEVE_CUSTOM_API_KEY} → custom.apiKey</li>
  *   <li>{@code STEVE_GROQ_API_KEY}   → groq.apiKey</li>
  *   <li>{@code STEVE_GEMINI_API_KEY} → gemini.apiKey</li>
  * </ul>
@@ -27,6 +28,10 @@ public class SteveConfig {
     // ── OpenAI ──────────────────────────────────────────────────────
     public static final ForgeConfigSpec.ConfigValue<String> OPENAI_API_KEY;
     public static final ForgeConfigSpec.ConfigValue<String> OPENAI_MODEL;
+
+    public static final ForgeConfigSpec.ConfigValue<String> CUSTOM_BASE_URL;
+    public static final ForgeConfigSpec.ConfigValue<String> CUSTOM_API_KEY;
+    public static final ForgeConfigSpec.ConfigValue<String> CUSTOM_MODEL;
 
     // ── Groq ────────────────────────────────────────────────────────
     public static final ForgeConfigSpec.ConfigValue<String> GROQ_API_KEY;
@@ -73,7 +78,7 @@ public class SteveConfig {
         builder.comment("AI Provider Selection").push("ai");
 
         AI_PROVIDER = builder
-            .comment("AI provider to use: 'groq' (FASTEST), 'openai', or 'gemini'")
+            .comment("AI provider to use: 'groq' (FASTEST), 'openai', 'gemini', or 'custom'")
             .define("provider", "groq");
 
         MAX_TOKENS = builder
@@ -95,6 +100,22 @@ public class SteveConfig {
 
         OPENAI_MODEL = builder
             .comment("OpenAI model to use (gpt-4o, gpt-4-turbo, gpt-3.5-turbo)")
+            .define("model", "gpt-4o");
+
+        builder.pop();
+
+        builder.comment("OpenAI-compatible API Configuration").push("custom");
+
+        CUSTOM_BASE_URL = builder
+            .comment("Gateway Base URL, including its API prefix, e.g. https://api.example.com/v1. A full chat completions URL also works.")
+            .define("baseUrl", "");
+
+        CUSTOM_API_KEY = builder
+            .comment("Your gateway API key. Can also be set via STEVE_CUSTOM_API_KEY.")
+            .define("apiKey", "");
+
+        CUSTOM_MODEL = builder
+            .comment("Model ID used by your gateway.")
             .define("model", "gpt-4o");
 
         builder.pop();
@@ -249,6 +270,10 @@ public class SteveConfig {
      */
     public static String getOpenAIApiKey() {
         return resolveApiKey(OPENAI_API_KEY.get(), "STEVE_OPENAI_API_KEY");
+    }
+
+    public static String getCustomApiKey() {
+        return resolveApiKey(CUSTOM_API_KEY.get(), "STEVE_CUSTOM_API_KEY");
     }
 
     /**
